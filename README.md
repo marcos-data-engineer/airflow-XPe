@@ -1,27 +1,27 @@
-# airflow-XPe: Pipeline de Engenharia de Dados (Stock Analysis & Financial Analytics)
+# airflow-XPe: Data Engineering Pipeline (Stock Analysis & Financial Analytics)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-2.x-017CEE?logo=apacheairflow&logoColor=white)](https://airflow.apache.org/)
 [![Apache Spark](https://img.shields.io/badge/PySpark-3.x-E25A1C?logo=apachespark&logoColor=white)](https://spark.apache.org/)
 [![Pandas](https://img.shields.io/badge/Pandas-Financial%20ETL-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![Papermill](https://img.shields.io/badge/Orquestra%C3%A7%C3%A3o-Papermill-F37626)](https://papermill.readthedocs.io/)
+[![Papermill](https://img.shields.io/badge/Orchestration-Papermill-F37626)](https://papermill.readthedocs.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Pipeline automatizada de Engenharia de Dados para ingestão, transformação, cálculo de métricas quantitativas e modelagem analítica distribuída de séries temporais financeiras (B3 & Bolsas Globais: `PETR4.SA`, `VALE3.SA`, `ITUB4.SA`, `AAPL`, `MSFT`).
+Automated Data Engineering pipeline for ingesting, transforming, computing quantitative metrics, and running distributed financial time-series analytics (B3 & Global Equities: `PETR4.SA`, `VALE3.SA`, `ITUB4.SA`, `AAPL`, `MSFT`).
 
-O ecossistema implementa a arquitetura **Medalhão (Bronze, Silver e Gold)** com orquestração centralizada via **Apache Airflow** (`stock_analysis_pipeline`) através do **Papermill Operator**, disponibilizando datasets estruturados de alta performance para dashboards executivos e alimentação de **Agentes Autônomos de IA**.
+Implements the **Medallion Architecture (Bronze, Silver, Gold)** orchestrated via **Apache Airflow** (`stock_analysis_pipeline`) with the **Papermill Operator**, delivering structured datasets for executive dashboards and **AI Agents**.
 
 ---
 
-## 🏗️ Arquitetura da Pipeline (Medallion Architecture)
+## 🏗️ Pipeline Architecture (Medallion Architecture)
 
 ```mermaid
 flowchart LR
-    subgraph Fontes["1. Fontes de Mercado"]
-        Market["APIs de Mercado Financeiro<br/>Cotações Diárias (OHLCV)"]
+    subgraph Sources["1. Market Sources"]
+        Market["Financial Market APIs<br/>Daily Quotes (OHLCV)"]
     end
 
-    subgraph Airflow["2. Orquestração (Apache Airflow - stock_analysis_pipeline)"]
+    subgraph Airflow["2. Orchestration (Apache Airflow - stock_analysis_pipeline)"]
         direction TB
         Task1["PapermillOperator<br/><b>ingest_bronze_stocks</b><br/>(capture.ipynb)"]
         Task2["PapermillOperator<br/><b>transform_silver_stocks</b><br/>(silver.ipynb)"]
@@ -29,15 +29,15 @@ flowchart LR
         Task1 --> Task2 --> Task3
     end
 
-    subgraph Camadas["3. Armazenamento & Modelagem"]
+    subgraph Layers["3. Storage & Modeling"]
         Bronze[("🥉 Bronze Layer<br/>Raw OHLCV Historical Data")]
-        Silver[("🥈 Silver Layer<br/>Retornos, Volatilidade, SMA 7 & 21")]
+        Silver[("🥈 Silver Layer<br/>Returns, Volatility, SMA 7 & 21")]
         Gold[("🥇 Gold Layer<br/>PySpark Aggregations & Financial KPIs")]
     end
 
-    subgraph Consumo["4. Camada de Consumo"]
-        BI["Dashboards & Métricas"]
-        Agents["Agentes de IA & LLMs"]
+    subgraph Consumption["4. Consumption Layer"]
+        BI["Dashboards & KPIs"]
+        Agents["AI Agents & LLMs"]
     end
 
     Market --> Task1
@@ -50,72 +50,53 @@ flowchart LR
     Gold --> Agents
 ```
 
-### Detalhamento das Camadas:
-1. **Bronze (Raw Ingestion - `capture.ipynb`):** Coleta e ingestão de dados brutos de mercado em séries temporais (Open, High, Low, Close, Volume), persistidos de forma particionada sem perda de fidelidade histórica.
-2. **Silver (Refined Data - `silver.ipynb`):** Higienização de nulos, ordenação cronológica e engenharia de *features* quantitativas:
-   - Retornos diários percentuais (`daily_return_pct`);
-   - Médias móveis simples de curto e médio prazo (`SMA 7` e `SMA 21`);
-   - Desvio padrão rolante de volatilidade (`volatility_7d`).
-3. **Gold (Analytics & Distribuído - `gold.ipynb`):** Inicialização de cluster local com **PySpark / SparkSession**, consolidação de indicadores técnicos, volumes transacionados acumulados e faixas de preço para suporte a decisões de investimento e agentes autônomos.
+### Layer Breakdown
+1. **Bronze (`capture.ipynb`):** Raw OHLCV market time-series ingestion, stored in partitioned format with full historical fidelity.
+2. **Silver (`silver.ipynb`):** Null cleanup, chronological ordering, and quantitative feature engineering (`daily_return_pct`, `SMA 7`, `SMA 21`, `volatility_7d`).
+3. **Gold (`gold.ipynb`):** Local **PySpark / SparkSession** aggregations, technical indicators, cumulative volumes, and price bands for decision support and AI agents.
 
 ---
 
-## 📁 Estrutura do Repositório
+## 📁 Repository Structure
 
 ```text
 airflow-XPe/
 ├── dags/
-│   └── stock_analysis_workflow.py    # Definição da DAG e orquestração dos PapermillOperators
+│   └── stock_analysis_workflow.py    # DAG definition and PapermillOperators
 ├── notebooks/
-│   ├── capture.ipynb                 # Ingestão de cotações financeiras (Bronze Layer)
-│   ├── silver.ipynb                  # Enriquecimento e cálculo de volatilidade/médias (Silver Layer)
-│   └── gold.ipynb                    # Processamento distribuído e agregações Spark (Gold Layer)
+│   ├── capture.ipynb                 # Financial quotes ingestion (Bronze)
+│   ├── silver.ipynb                  # Enrichment & volatility/SMA features (Silver)
+│   └── gold.ipynb                    # Distributed Spark aggregations (Gold)
 ├── data/
-│   └── stocks/                       # Armazenamento estruturado (Bronze, Silver e Gold)
-├── airflow.cfg                       # Configurações do Apache Airflow
-├── webserver_config.py               # Configurações de autenticação e UI
-├── LICENSE                           # Licença MIT
-└── README.md                         # Documentação técnica do projeto
+│   └── stocks/                       # Structured storage (Bronze, Silver, Gold)
+├── airflow.cfg                       # Apache Airflow configuration
+├── webserver_config.py               # UI and authentication settings
+├── LICENSE                           # MIT License
+└── README.md                         # Technical documentation
 ```
 
 ---
 
-## 🚀 Como Executar o Projeto Localmente
-
-### 1. Clonar o Repositório e Configurar o Ambiente
+## 🚀 Running Locally
 
 ```bash
 git clone https://github.com/marcos-data-engineer/airflow-XPe.git
 cd airflow-XPe
 
-# Criar e ativar o ambiente virtual
 python3 -m venv venv
 source venv/bin/activate
-
-# Instalar dependências essenciais
 pip install apache-airflow apache-airflow-providers-papermill pyspark pandas numpy requests jupyter
-```
 
-### 2. Inicializar o Apache Airflow
-
-```bash
-# Apontar o AIRFLOW_HOME para o diretório raiz do projeto
 export AIRFLOW_HOME=$(pwd)
-
-# Inicializar o banco de metadados e subir o servidor standalone
 airflow standalone
 ```
 
-### 3. Acessar a Interface e Executar a Pipeline
-
-1. Acesse `http://localhost:8080` no navegador.
-2. Faça login com as credenciais administrativas geradas.
-3. Ative a DAG **`stock_analysis_pipeline`** e acione o gatilho (**Trigger DAG**) para processar os dados através das camadas Bronze, Silver e Gold.
+Open `http://localhost:8080`, enable the **`stock_analysis_pipeline`** DAG, and trigger a run.
 
 ---
 
-## 👤 Autor
+## 👤 Author
 
-**Marcos** — *Data Engineer*  
-- Portfólio: [marcos.tech](https://marcos-data-engineer.github.io/dataengineer.github.io/)  
-- GitHub: [@marcos-data-engineer](https://github.com/marcos-data-engineer)  
+**Marcos Vasconcellos de Andrade** — *Data Engineer & Applied AI Architect*
+- **Portfolio:** [marcos-data-engineer.github.io](https://marcos-data-engineer.github.io/dataengineer.github.io/)
+- **LinkedIn:** [linkedin.com/in/marcos-data-engineer](https://www.linkedin.com/in/marcos-data-engineer)
