@@ -97,6 +97,6 @@ Open `http://localhost:8080`, enable the **`stock_analysis_pipeline`** DAG, and 
 
 ## 👤 Author
 
-**Marcos Vasconcellos de Andrade** — *Data Engineer & Applied AI Architect*
+**Marcos Vasconcellos de Andrade** - *Data Engineer & Applied AI Architect*
 - **Portfolio:** [marcos-data-engineer.github.io](https://marcos-data-engineer.github.io/dataengineer.github.io/)
 - **LinkedIn:** [linkedin.com/in/marcos-data-engineer](https://www.linkedin.com/in/marcos-data-engineer)
